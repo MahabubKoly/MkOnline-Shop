@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087a35">
+  <meta name="description" content="MK MART — আপনার এলাকার বিশ্বস্ত মুদি দোকান। অনলাইনে পণ্য দেখুন ও WhatsApp-এ অর্ডার করুন।">
+  <title>MK MART | আপনার এলাকার বিশ্বস্ত মুদি দোকান</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#087a35;--deep:#075526;--lime:#e9f7e9;--gold:#ffc928;--ink:#183326;--muted:#6d7d72;--line:#e5eee6;--white:#fff;--shadow:0 10px 28px rgba(16,74,38,.09)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:#f7faf6;color:var(--ink);font-family:"Hind Siliguri",sans-serif}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .topbar{background:var(--deep);color:#fff;padding:8px 4%;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .topbar span{display:flex;align-items:center;gap:7px}
+    .header{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 3px 18px #12331a0d}
+    .head-inner{max-width:1200px;margin:auto;padding:14px 22px;display:grid;grid-template-columns:260px 1fr auto;align-items:center;gap:22px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--deep)}
+    .brand-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#0c9a43,#075526);color:#fff;display:grid;place-items:center;font-size:27px}
+    .brand strong{font-size:30px;line-height:1;font-weight:800;letter-spacing:-1px}
+    .brand small{display:block;font-size:12px;color:#647568;margin-top:5px}
+    .search{display:flex;border:1.5px solid #d7e7d9;border-radius:15px;overflow:hidden;background:#f9fcf8}
+    .search input{width:100%;border:0;outline:0;background:transparent;padding:13px 16px;font-size:16px}
+    .search button{border:0;background:var(--green);color:#fff;padding:0 20px;font-size:20px}
+    .cart-jump{border:1px solid #d7e7d9;border-radius:14px;background:#fff;padding:9px 14px;color:var(--deep);font-weight:700;white-space:nowrap}
+    .cart-jump b{background:#e9f7e9;border-radius:30px;padding:2px 8px;margin-left:5px}
+    .hero{max-width:1200px;margin:22px auto 18px;padding:0 20px}
+    .hero-card{min-height:330px;border-radius:25px;overflow:hidden;position:relative;background:linear-gradient(90deg,rgba(3,55,26,.88),rgba(3,55,26,.55) 48%,rgba(3,55,26,.08)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=85") center/cover;display:flex;align-items:center;padding:45px;color:#fff}
+    .hero-copy{max-width:570px}
+    .eyebrow{display:inline-block;background:#ffffff25;border:1px solid #ffffff55;border-radius:30px;padding:6px 14px;font-size:14px;margin-bottom:13px}
+    .hero h1{font-size:clamp(38px,6vw,65px);line-height:1.08;margin:0 0 12px;font-weight:800}
+    .hero h1 em{font-style:normal;color:#c9f27b}
+    .hero p{font-size:18px;line-height:1.6;margin:0 0 22px;color:#f1fff2}
+    .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:11px 18px;background:var(--green);color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .btn.gold{background:var(--gold);color:#25321e}
+    .btn.light{background:#fff;color:var(--deep)}
+    .features{max-width:1160px;margin:0 auto 22px;padding:0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .feature{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 16px;display:flex;align-items:center;gap:11px}
+    .feature i{font-style:normal;font-size:25px}.feature strong{display:block;font-size:15px}.feature small{color:var(--muted)}
+    .section{max-width:1200px;margin:28px auto;padding:0 20px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:15px}
+    .section-head h2{font-size:27px;margin:0;color:#173b27}
+    .section-head p{margin:0;color:var(--muted);font-size:14px}
+    .category-list{display:flex;gap:10px;overflow:auto;padding:3px 1px 12px}
+    .category{border:1px solid #dfebdf;background:#fff;color:#34513b;border-radius:30px;padding:9px 17px;white-space:nowrap;font-weight:600}
+    .category.active{background:var(--green);border-color:var(--green);color:#fff}
+    .shop-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+    .products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+    .product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 4px 15px #163e1b08;display:flex;flex-direction:column;min-width:0;transition:.2s}
+    .product:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .product-image{height:165px;background:#f2f7f1;display:grid;place-items:center;overflow:hidden}
+    .product-image img{width:100%;height:100%;object-fit:cover}
+    .product-image .placeholder{font-size:55px}
+    .product-info{padding:13px;display:flex;flex-direction:column;flex:1}
+    .product-info h3{font-size:17px;line-height:1.35;margin:0 0 5px;min-height:44px}
+    .product-cat{font-size:12px;color:var(--muted)}
+    .price{font-size:20px;color:#d33a2f;font-weight:800;margin:7px 0 11px}
+    .product-info .btn{width:100%;margin-top:auto;padding:9px 10px}
+    .cart-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;position:sticky;top:105px;box-shadow:var(--shadow)}
+    .cart-panel h3{margin:0 0 13px;font-size:21px}
+    .cart-empty{text-align:center;color:var(--muted);padding:22px 5px}
+    .cart-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+    .cart-row strong{display:block;font-size:14px}.cart-row small{color:var(--muted)}
+    .qty{display:flex;align-items:center;gap:7px}.qty button{width:26px;height:26px;border:0;border-radius:8px;background:var(--lime);color:var(--deep);font-weight:800}
+    .cart-total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:14px 0}
+    .cart-actions{display:grid;gap:8px}.cart-actions button{width:100%}
+    .no-results{grid-column:1/-1;text-align:center;background:#fff;border:1px dashed #cbdccc;border-radius:15px;padding:35px;color:var(--muted)}
+    .owner-strip{background:#edf7eb;border-top:1px solid #dcebdc;border-bottom:1px solid #dcebdc;padding:22px 20px;text-align:center;margin-top:35px}
+    .owner-strip strong{color:var(--deep)}
+    footer{background:#073f22;color:#fff;margin-top:0;padding:35px 20px 20px}
+    .foot-inner{max-width:1160px;margin:auto;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px}
+    footer h2,footer h3{margin:0 0 10px}footer p{margin:6px 0;color:#e1f1e4;line-height:1.6}
+    footer a{color:#fff;text-decoration:none}
+    .map-link{display:inline-flex;margin-top:10px;background:#fff;color:#075526;padding:9px 13px;border-radius:10px;font-weight:700}
+    .copyright{max-width:1160px;margin:25px auto 0;padding-top:15px;border-top:1px solid #ffffff2b;text-align:center;color:#c8dfce;font-size:13px}
+    @media(max-width:900px){.head-inner{grid-template-columns:1fr auto;gap:12px}.search{grid-column:1/-1;grid-row:2}.brand strong{font-size:26px}.shop-layout{grid-template-columns:1fr}.cart-panel{position:static;grid-row:1}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.foot-inner{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){.topbar{font-size:12px}.head-inner{padding:11px 14px}.brand-mark{width:42px;height:42px}.brand strong{font-size:24px}.cart-jump{font-size:13px;padding:8px}.hero{padding:0 12px;margin-top:13px}.hero-card{min-height:300px;padding:25px 20px;background-position:center}.hero h1{font-size:39px}.hero p{font-size:15px}.features{padding:0 12px;grid-template-columns:1fr;gap:8px}.feature{padding:9px 12px}.section{padding:0 12px}.section-head h2{font-size:23px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-image{height:135px}.product-info{padding:10px}.product-info h3{font-size:15px;min-height:40px}.price{font-size:18px}.foot-inner{grid-template-columns:1fr;gap:18px}}
+
+    .checkout-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px}
+    .checkout-modal[hidden]{display:none}
+    .checkout-card{position:relative;background:#fff;color:var(--ink);width:min(100%,480px);max-height:90vh;overflow:auto;border-radius:18px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .checkout-card h2{margin:0 36px 5px 0}.checkout-card p{color:var(--muted);margin:0 0 16px}
+    .checkout-card label{display:block;font-weight:700;margin:12px 0 5px}
+    .checkout-card input,.checkout-card textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+    .checkout-card textarea{resize:vertical}.checkout-card .btn{width:100%;margin-top:16px}
+    .checkout-close{position:absolute;right:14px;top:12px;border:0;background:#edf4ed;border-radius:50%;width:36px;height:36px;font-size:24px;color:var(--ink)}
+    .checkout-error{color:#b42318;font-size:14px;margin-top:8px;white-space:pre-wrap}
+
+    .tracking-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);max-width:720px}
+    .tracking-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+    .tracking-form label{display:block;font-weight:700;margin-bottom:5px}
+    .tracking-form input{width:100%;padding:11px 12px;border:1px solid #d7e7d9;border-radius:10px;font:inherit}
+    .tracking-result{margin-top:14px;padding:14px;border-radius:12px;background:#f5faf4;line-height:1.7;display:none}
+    .tracking-result.show{display:block}
+    .tracking-result .track-status{display:inline-block;padding:4px 12px;border-radius:20px;background:#e4f5e6;color:#075526;font-weight:800}
+    @media(max-width:650px){.tracking-form{grid-template-columns:1fr}.tracking-form .btn{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>🌿 সতেজ পণ্য, সঠিক দাম — MK MART</span>
+    <span>🚚 অর্ডার করতে WhatsApp-এ যোগাযোগ করুন</span>
+  </div>
+
+  <header class="header">
+    <div class="head-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">🛒</span>
+        <span><strong>MK MART</strong><small>আপনার এলাকার বিশ্বস্ত মুদি দোকান</small></span>
+      </a>
+      <form class="search" id="searchForm">
+        <input id="search" type="search" placeholder="পণ্য খুঁজুন — চাল, ডাল, তেল..." aria-label="পণ্য খুঁজুন">
+        <button type="submit" aria-label="খুঁজুন">⌕</button>
+      </form>
+      <button class="cart-jump" id="cartJump" type="button">🛒 কার্ট <b id="cartCount">০</b></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">🌱 আপনার কাছের বিশ্বস্ত দোকান</span>
+          <h1>স্বাগতম <em>MK MART</em>-এ</h1>
+          <p>প্রতিদিনের প্রয়োজনীয় মুদি পণ্য — সহজে দেখুন, পছন্দ করুন এবং WhatsApp-এ অর্ডার করুন।</p>
+          <div class="hero-actions">
+            <a class="btn gold" href="#productsSection">🛍️ পণ্য দেখুন</a>
+            <a class="btn light" href="https://wa.me/8801737200097" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" aria-label="দোকানের সুবিধা">
+      <div class="feature"><i>🌿</i><div><strong>দৈনন্দিন প্রয়োজনীয় পণ্য</strong><small>এক জায়গায় প্রয়োজনীয় বাজার</small></div></div>
+      <div class="feature"><i>💚</i><div><strong>সহজ অনলাইন অর্ডার</strong><small>WhatsApp-এ অর্ডার পাঠান</small></div></div>
+      <div class="feature"><i>📍</i><div><strong>স্থানীয় দোকান</strong><small>সাঘাটা, গাইবান্ধা</small></div></div>
+    </section>
+
+    <section class="section" id="productsSection">
+      <div class="section-head">
+        <div><h2>🛍️ আমাদের পণ্য</h2><p>আপনার প্রয়োজনীয় পণ্য বেছে নিন</p></div>
+        <p id="productCount">পণ্য লোড হচ্ছে...</p>
+      </div>
+      <div class="category-list" id="categories">
+        <button class="category active" type="button">সব পণ্য</button>
+      </div>
+
+      <div class="shop-layout">
+        <div class="products" id="productGrid">
+          <div class="no-results">পণ্য লোড হচ্ছে...</div>
+        </div>
+
+        <aside class="cart-panel" id="cartPanel">
+          <h3>🛒 আপনার কার্ট</h3>
+          <div id="cartItems" class="cart-empty">এখনো কোনো পণ্য যোগ করা হয়নি।</div>
+          <div class="cart-total"><span>মোট</span><span id="cartTotal">৳০.০০</span></div>
+          <div class="cart-actions">
+            <button class="btn" id="orderBtn" type="button">WhatsApp-এ অর্ডার করুন</button>
+            <button class="btn" id="clearCart" type="button" style="background:#edf4ed;color:#285337">কার্ট খালি করুন</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+
+    <section class="section" id="trackingSection">
+      <div class="section-head">
+        <div><h2>📦 অর্ডার ট্র্যাকিং</h2><p>আপনার অর্ডার কনফার্ম হয়েছে কি না, এখানে দেখুন</p></div>
+      </div>
+      <div class="tracking-card">
+        <form id="trackingForm" class="tracking-form">
+          <div><label for="trackingPhone">মোবাইল নম্বর</label><input id="trackingPhone" type="tel" inputmode="tel" required placeholder="অর্ডারের ফোন নম্বর"></div>
+          <div><label for="trackingCode">অর্ডার কোড</label><input id="trackingCode" type="text" required placeholder="MKM-XXXXXXXX"></div>
+          <button class="btn" id="trackingSubmit" type="submit">অর্ডার খুঁজুন</button>
+        </form>
+        <div id="trackingResult" class="tracking-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="owner-strip">
+      দোকানের মালিক: <strong>মো: মাহাবুব রহমান</strong> · MK MART, সাঘাটা, গাইবান্ধা
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <div>
+        <h2>🌿 MK MART</h2>
+        <p>আপনার এলাকার বিশ্বস্ত মুদি দোকান।</p>
+        <p>দোকানের মালিক: <strong>মো: মাহাবুব রহমান</strong></p>
+      </div>
+      <div>
+        <h3>যোগাযোগ</h3>
+        <p>WhatsApp: <a href="https://wa.me/8801737200097" target="_blank" rel="noopener">01737200097</a></p>
+        <p>ঠিকানা: মারিয়া এন্ড মাহামুদ মঞ্জিল, বাদিনার পাড়া, সাঘাটা, গাইবান্ধা।</p>
+        <a class="map-link" href="https://maps.app.goo.gl/8vYQLwFJBqgayeHT7" target="_blank" rel="noopener">📍 Google Maps-এ দোকান দেখুন</a>
+      </div>
+      <div>
+        <h3>আমাদের সম্পর্কে</h3>
+        <p>আপনার প্রতিদিনের বাজারের জন্য MK MART-এর সঙ্গে থাকুন।</p>
+        <p>Facebook: আমাদের Facebook পেজে যোগাযোগ করুন।</p>
+      </div>
+    </div>
+    <div class="copyright">© <span id="year"></span> MK MART. সর্বস্বত্ব সংরক্ষিত।</div>
+  </footer>
+
+
+  <div class="checkout-modal" id="checkoutModal" hidden>
+    <div class="checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button type="button" class="checkout-close" id="checkoutClose" aria-label="বন্ধ করুন">×</button>
+      <h2 id="checkoutTitle">অর্ডারের তথ্য দিন</h2>
+      <p>আপনার অর্ডার সংরক্ষণ করে WhatsApp-এ পাঠানো হবে।</p>
+      <form id="checkoutForm">
+        <label>আপনার নাম *</label><input id="customerName" required maxlength="100" placeholder="সম্পূর্ণ নাম">
+        <label>মোবাইল নম্বর *</label><input id="customerPhone" required inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX">
+        <label>ডেলিভারি ঠিকানা *</label><textarea id="deliveryAddress" required maxlength="500" rows="3" placeholder="বাড়ি, গ্রাম/এলাকা, উপজেলা, জেলা"></textarea>
+        <label>পেমেন্ট পদ্ধতি *</label>
+        <select id="paymentMethod" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit">
+          <option value="cash_on_delivery">Cash on Delivery — পণ্য পেয়ে টাকা দিন</option>
+          <option value="bkash">bKash — 01920229535</option>
+          <option value="nagad">Nagad — 01920229535</option>
+        </select>
+        <div id="manualPaymentFields" hidden>
+          <p style="margin:10px 0 4px">রিসিভার নম্বর: <strong>01920229535</strong> — Send Money করুন।</p>
+          <label>যে নম্বর থেকে টাকা পাঠিয়েছেন *</label><input id="paymentSenderPhone" inputmode="tel" placeholder="01XXXXXXXXX">
+          <label>Transaction ID *</label><input id="paymentTransactionId" maxlength="100" placeholder="TrxID লিখুন">
+          <label>পাঠানো টাকার পরিমাণ (৳) *</label><input id="paymentAmount" type="number" min="1" step="0.01" placeholder="টাকার পরিমাণ">
+        </div>
+        <div id="checkoutError" class="checkout-error" role="alert"></div>
+        <button class="btn" id="checkoutSubmit" type="submit">অর্ডার সাবমিট করুন</button>
+      </form>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    "use strict";
+
+    const WHATSAPP_NUMBER = "8801737200097";
+    const SUPABASE_URL = "https://fspljgsrhhaaaqcohbis.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-KI9lKwsCmFteePrRldvNQ_a5wJcS6W";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let products = [];
+    let activeCategory = "সব পণ্য";
+    let cart = {};
+
+    const $ = id => document.getElementById(id);
+    const bn = value => Number(value || 0).toLocaleString("bn-BD");
+    const money = value => "৳" + Number(value || 0).toFixed(2);
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      })[c]);
+    }
+
+    function emojiFor(category) {
+      const c = category || "";
+      if (/চাল|আটা|ময়দা/.test(c)) return "🍚";
+      if (/ডাল|ছোলা/.test(c)) return "🫘";
+      if (/তেল/.test(c)) return "🫗";
+      if (/মসলা/.test(c)) return "🌶️";
+      if (/সবজি|আলু|পেঁয়াজ/.test(c)) return "🥬";
+      if (/সাবান/.test(c)) return "🧼";
+      if (/পানীয়/.test(c)) return "🥤";
+      if (/দুধ/.test(c)) return "🥛";
+      return "🛒";
+    }
+
+    function renderCategories() {
+      const categories = ["সব পণ্য", ...new Set(products.map(p => p.category).filter(Boolean))];
+      if (!categories.includes(activeCategory)) activeCategory = "সব পণ্য";
+      $("categories").innerHTML = categories.map(category =>
+        `<button type="button" class="category ${category === activeCategory ? "active" : ""}" data-cat="${escapeHTML(category)}">${escapeHTML(category)}</button>`
+      ).join("");
+      $("categories").querySelectorAll("[data-cat]").forEach(button => {
+        button.addEventListener("click", () => {
+          activeCategory = button.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const query = $("search").value.trim().toLocaleLowerCase("bn");
+      const shown = products.filter(p => {
+        const matchesCategory = activeCategory === "সব পণ্য" || p.category === activeCategory;
+        const text = `${p.name || ""} ${p.category || ""}`.toLocaleLowerCase("bn");
+        return matchesCategory && (!query || text.includes(query));
+      });
+      $("productCount").textContent = `মোট পণ্য: ${bn(shown.length)}টি`;
+
+      if (!shown.length) {
+        $("productGrid").innerHTML = `<div class="no-results">কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</div>`;
+        return;
+      }
+
+      $("productGrid").innerHTML = shown.map(p => {
+        const image = p.image_url
+          ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false">`
+          : "";
+        return `<article class="product">
+          <div class="product-image">
+            ${image}
+            <span class="placeholder" ${p.image_url ? "hidden" : ""}>${emojiFor(p.category)}</span>
+          </div>
+          <div class="product-info">
+            <span class="product-cat">${escapeHTML(p.category || "অন্যান্য")}</span>
+            <h3>${escapeHTML(p.name)}</h3>
+            <div class="price">${money(p.price)}</div>
+            <button class="btn" type="button" data-add="${escapeHTML(p.id)}">＋ কার্টে যোগ করুন</button>
+          </div>
+        </article>`;
+      }).join("");
+
+      $("productGrid").querySelectorAll("[data-add]").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = String(button.dataset.add);
+          cart[id] = (cart[id] || 0) + 1;
+          renderCart();
+          button.textContent = "যোগ হয়েছে ✓";
+          setTimeout(() => { if (button.isConnected) button.textContent = "＋ কার্টে যোগ করুন"; }, 900);
+        });
+      });
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart).filter(([, quantity]) => quantity > 0);
+      const count = entries.reduce((sum, [, quantity]) => sum + quantity, 0);
+      $("cartCount").textContent = bn(count);
+
+      let total = 0;
+      if (!entries.length) {
+        $("cartItems").className = "cart-empty";
+        $("cartItems").textContent = "এখনো কোনো পণ্য যোগ করা হয়নি।";
+      } else {
+        $("cartItems").className = "";
+        $("cartItems").innerHTML = entries.map(([id, quantity]) => {
+          const product = products.find(p => String(p.id) === id);
+          if (!product) return "";
+          total += Number(product.price || 0) * quantity;
+          return `<div class="cart-row">
+            <div><strong>${escapeHTML(product.name)}</strong><small>${money(product.price)} × ${bn(quantity)}</small></div>
+            <div class="qty">
+              <button type="button" data-minus="${escapeHTML(id)}" aria-label="একটি কমান">−</button>
+              <b>${bn(quantity)}</b>
+              <button type="button" data-plus="${escapeHTML(id)}" aria-label="একটি বাড়ান">＋</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+      $("cartTotal").textContent = money(total);
+
+      $("cartItems").querySelectorAll("[data-minus]").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = button.dataset.minus;
+          cart[id]--;
+          if (cart[id] <= 0) delete cart[id];
+          renderCart();
+        });
+      });
+      $("cartItems").querySelectorAll("[data-plus]").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = button.dataset.plus;
+          cart[id]++;
+          renderCart();
+        });
+      });
+    }
+
+    async function loadProducts() {
+      $("productGrid").innerHTML = `<div class="no-results">পণ্য লোড হচ্ছে...</div>`;
+      const { data, error } = await db.from("products")
+        .select("id,name,category,price,image_url,stock,description,is_available,created_at")
+        .eq("is_available", true)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Supabase product load error:", error);
+        $("productCount").textContent = "পণ্য লোড করা যায়নি";
+        $("productGrid").innerHTML = `<div class="no-results">পণ্য লোড হয়নি। ইন্টারনেট সংযোগ ও Supabase-এর Public Read Policy পরীক্ষা করুন।<br><small>${escapeHTML(error.message)}</small></div>`;
+        return;
+      }
+
+      products = data || [];
+      renderCategories();
+      renderProducts();
+      renderCart();
+      if (!products.length) {
+        $("productGrid").innerHTML = `<div class="no-results">এখনো কোনো পণ্য যোগ করা হয়নি। Admin Panel থেকে পণ্য যোগ করুন।</div>`;
+      }
+    }
+
+    $("searchForm").addEventListener("submit", event => event.preventDefault());
+    $("search").addEventListener("input", renderProducts);
+    $("clearCart").addEventListener("click", () => { cart = {}; renderCart(); });
+    $("cartJump").addEventListener("click", () => $("cartPanel").scrollIntoView({behavior:"smooth",block:"center"}));
+    $("orderBtn").addEventListener("click", () => {
+      const entries = Object.entries(cart).filter(([, quantity]) => quantity > 0);
+      if (!entries.length) { alert("আগে কার্টে পণ্য যোগ করুন।"); return; }
+      $("checkoutError").textContent = "";
+      $("checkoutModal").hidden = false;
+    });
+    $("paymentMethod").addEventListener("change", () => {
+      $("manualPaymentFields").hidden = !["bkash","nagad"].includes($("paymentMethod").value);
+    });
+    $("checkoutClose").addEventListener("click", () => { $("checkoutModal").hidden = true; });
+    $("checkoutModal").addEventListener("click", event => {
+      if (event.target === $("checkoutModal")) $("checkoutModal").hidden = true;
+    });
+    $("checkoutForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const entries = Object.entries(cart).filter(([, quantity]) => quantity > 0);
+      if (!entries.length) { $("checkoutError").textContent = "কার্টে কোনো পণ্য নেই।"; return; }
+      const customerName = $("customerName").value.trim();
+      const customerPhone = $("customerPhone").value.trim();
+      const deliveryAddress = $("deliveryAddress").value.trim();
+      if (!customerName || !customerPhone || !deliveryAddress) {
+        $("checkoutError").textContent = "নাম, মোবাইল ও ঠিকানা পূরণ করুন।"; return;
+      }
+      const btn = $("checkoutSubmit");
+      btn.disabled = true; btn.textContent = "অর্ডার সংরক্ষণ হচ্ছে...";
+      $("checkoutError").textContent = "";
+      const waTab = window.open("about:blank", "_blank");
+      try {
+        const items = entries.map(([id, quantity]) => ({id, quantity}));
+        const paymentMethod = $("paymentMethod").value;
+        if (["bkash","nagad"].includes(paymentMethod)) {
+          if (!$("paymentSenderPhone").value.trim() || !$("paymentTransactionId").value.trim() || Number($("paymentAmount").value) <= 0) {
+            throw new Error("bKash/Nagad-এর প্রেরক নম্বর, Transaction ID ও টাকার পরিমাণ দিন।");
+          }
+        }
+        const {data, error} = await db.rpc("create_customer_order", {
+          p_customer_name: customerName,
+          p_customer_phone: customerPhone,
+          p_delivery_address: deliveryAddress,
+          p_items: items
+        });
+        if (error) throw error;
+        const result = Array.isArray(data) ? data[0] : data;
+        if (result?.success === false) throw new Error(result.message || "অর্ডার তৈরি হয়নি");
+        const orderCode = result?.order_code || result?.data?.order_code;
+        if (!orderCode) throw new Error("অর্ডার কোড পাওয়া যায়নি: " + JSON.stringify(result));
+        const paymentRpc = paymentMethod === "cash_on_delivery" ? "select_cash_on_delivery" : "submit_manual_payment";
+        const paymentArgs = paymentMethod === "cash_on_delivery"
+          ? {p_order_code: orderCode, p_customer_phone: customerPhone}
+          : {p_order_code: orderCode, p_customer_phone: customerPhone, p_payment_method: paymentMethod,
+             p_sender_phone: $("paymentSenderPhone").value.trim(), p_transaction_id: $("paymentTransactionId").value.trim(),
+             p_payment_amount: Number($("paymentAmount").value)};
+        const {data: paymentData, error: paymentError} = await db.rpc(paymentRpc, paymentArgs);
+        if (paymentError) throw new Error("অর্ডার তৈরি হয়েছে, কিন্তু পেমেন্ট তথ্য সংরক্ষণ হয়নি। অর্ডার কোড " + orderCode + ". " + paymentError.message);
+        const paymentResult = Array.isArray(paymentData) ? paymentData[0] : paymentData;
+        if (paymentResult?.success === false) throw new Error("অর্ডার তৈরি হয়েছে (" + orderCode + "), কিন্তু পেমেন্ট তথ্য সংরক্ষণ হয়নি: " + (paymentResult.message || "Unknown error"));
+        let total = 0;
+        const lines = entries.map(([id, quantity], i) => {
+          const product = products.find(p => String(p.id) === String(id));
+          if (!product) return "";
+          const lineTotal = Number(product.price || 0) * quantity;
+          total += lineTotal;
+          return `${i+1}. ${product.name} — ${quantity}টি × ${money(product.price)} = ${money(lineTotal)}`;
+        }).filter(Boolean);
+        const message = [
+          "🛒 MK MART — নতুন অর্ডার", "",
+          `অর্ডার কোড: ${orderCode}`,
+          `কাস্টমারের নাম: ${customerName}`,
+          `মোবাইল: ${customerPhone}`,
+          `ডেলিভারি ঠিকানা: ${deliveryAddress}`, "",
+          "অর্ডারের পণ্য:", ...lines, "",
+          `সর্বমোট: ${money(total)}`,
+          `পেমেন্ট: ${paymentMethod === "cash_on_delivery" ? "Cash on Delivery" : paymentMethod.toUpperCase()}`,
+          ...(paymentMethod === "cash_on_delivery" ? [] : [`প্রেরক নম্বর: ${$("paymentSenderPhone").value.trim()}`, `TrxID: ${$("paymentTransactionId").value.trim()}`, `পাঠানো টাকা: ${money($("paymentAmount").value)}`])
+        ].join("\n");
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        $("checkoutModal").hidden = true;
+        cart = {}; renderCart();
+        if (waTab) waTab.location.href = waUrl;
+        else window.location.href = waUrl;
+        alert(`অর্ডার সফলভাবে সংরক্ষিত হয়েছে। অর্ডার কোড: ${orderCode}\nWhatsApp খুললে Send চাপুন।`);
+      } catch (err) {
+        if (waTab) waTab.close();
+        $("checkoutError").textContent = "অর্ডার হয়নি: " + (err.message || String(err));
+      } finally {
+        btn.disabled = false; btn.textContent = "অর্ডার সাবমিট করুন";
+      }
+    });
+
+
+    const statusLabels = {
+      pending: "অপেক্ষমাণ — এখনো নিশ্চিত হয়নি",
+      confirmed: "অর্ডার নিশ্চিত হয়েছে",
+      processing: "অর্ডার প্রস্তুত হচ্ছে",
+      delivered: "অর্ডার পৌঁছে দেওয়া হয়েছে",
+      cancelled: "অর্ডার বাতিল হয়েছে"
+    };
+    function prettyStatus(value) {
+      const key = String(value || "pending").toLowerCase();
+      return statusLabels[key] || String(value || "Pending");
+    }
+
+    $("trackingForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const phone = $("trackingPhone").value.trim();
+      const code = $("trackingCode").value.trim();
+      const resultBox = $("trackingResult");
+      const btn = $("trackingSubmit");
+      resultBox.className = "tracking-result show";
+      resultBox.textContent = "অর্ডার খোঁজা হচ্ছে...";
+      btn.disabled = true;
+      try {
+        const {data, error} = await db.rpc("lookup_customer_order", {
+          p_customer_phone: phone,
+          p_order_code: code
+        });
+        if (error) throw error;
+        const payload = Array.isArray(data) ? data[0] : data;
+        if (!payload || payload.success === false) {
+          throw new Error(payload?.message || "এই মোবাইল নম্বর ও অর্ডার কোডে কোনো অর্ডার পাওয়া যায়নি।");
+        }
+        const order = payload.order || payload.data?.order || payload;
+        const items = payload.items || payload.data?.items || [];
+        const itemRows = items.length ? `<hr><strong>পণ্যের বিবরণ</strong><br>` + items.map(item =>
+          `${escapeHTML(item.product_name || "পণ্য")} — ${bn(item.quantity)} × ${money(item.unit_price)} = ${money(item.subtotal)}`
+        ).join("<br>") : "";
+        resultBox.innerHTML = `<strong>অর্ডার কোড:</strong> ${escapeHTML(order.order_code || code)}<br>
+          <strong>কাস্টমার:</strong> ${escapeHTML(order.customer_name || "—")}<br>
+          <strong>অর্ডারের অবস্থা:</strong> <span class="track-status">${escapeHTML(prettyStatus(order.status))}</span><br>
+          <strong>মোট টাকা:</strong> ${money(order.total_amount)}${itemRows}`;
+      } catch (err) {
+        resultBox.textContent = err.message || "অর্ডার খুঁজে পাওয়া যায়নি।";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("year").textContent = new Date().getFullYear();
+    loadProducts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MK MART Admin</title>
+<style>
+:root{--green:#147a45;--bg:#f3f7f4;--ink:#17231c;--line:#dce6df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+header{background:var(--green);color:white;padding:18px}
+header h1{margin:0;font-size:22px}
+main{max-width:900px;margin:20px auto;padding:0 14px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}
+input,textarea{width:100%;padding:11px;border:1px solid #cbd8cf;border-radius:9px;font:inherit}
+textarea{min-height:70px}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#e8f1eb;color:#174c30}
+.danger{background:#b42318}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{font-size:13px;margin-top:10px;white-space:pre-wrap;color:#526157}
+
+.hidden{display:none!important}
+.order{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+.orderhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order small{color:#66736b}
+.orderitems{margin:10px 0;padding:10px;background:#f6faf7;border-radius:8px}
+.orderitems div{padding:4px 0;border-bottom:1px solid #e5eee8}
+.orderitems div:last-child{border-bottom:0}
+.ordercontrols{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ordercontrols select{padding:10px;border:1px solid #cbd8cf;border-radius:8px;font:inherit}
+
+.product{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.product img{width:60px;height:60px;object-fit:cover;border-radius:8px}
+.product small{display:block;margin-top:4px;color:#66736b}
+.toprow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.product{grid-template-columns:50px 1fr}.product .actions{grid-column:1/-1}.toprow{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><h1>MK MART — Admin Panel</h1></header>
+<main>
+
+<section id="loginCard" class="card">
+<h2>Admin Login</h2>
+<label>ইমেইল</label>
+<input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<br><br>
+<label>পাসওয়ার্ড</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড">
+<div class="actions">
+<button id="loginBtn">Login</button>
+<button id="forgotBtn" class="secondary">পাসওয়ার্ড ভুলে গেছেন?</button>
+</div>
+<div id="loginStatus" class="status"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div class="toprow">
+<h2 id="formTitle">নতুন পণ্য যোগ করুন</h2>
+<button id="logoutBtn" class="secondary">Logout</button>
+</div>
+<form id="productForm">
+<input type="hidden" id="productId">
+<div class="grid">
+<div><label>পণ্যের নাম *</label><input id="name" required maxlength="120"></div>
+<div><label>ক্যাটাগরি</label><input id="category"></div>
+<div><label>দাম (৳)</label><input id="price" type="number" min="0" step="0.01" value="0"></div>
+<div><label>স্টক</label><input id="stock" type="number" min="0" value="0"></div>
+</div>
+<br>
+<label>ছবির URL</label><input id="image_url" type="url">
+<br><br>
+<label>বিবরণ</label><textarea id="description"></textarea>
+<br><br>
+<label><input id="is_available" type="checkbox" checked style="width:auto"> পণ্য Available</label>
+<div class="actions">
+<button type="submit" id="saveBtn">Save Product</button>
+<button type="button" id="resetBtn" class="secondary">নতুন ফর্ম</button>
+</div>
+<div id="formStatus" class="status"></div>
+</form>
+</div>
+
+<div class="card">
+<div class="toprow">
+<h2>পণ্যের তালিকা</h2>
+<button id="refreshBtn" class="secondary">Refresh</button>
+</div>
+<div id="productsList" class="status">পণ্য লোড হচ্ছে...</div>
+</div>
+
+<div class="card">
+  <div class="toprow">
+    <h2>অর্ডার ম্যানেজমেন্ট</h2>
+    <button id="ordersRefreshBtn" class="secondary">অর্ডার Refresh</button>
+  </div>
+  <div id="ordersStatus" class="status">অর্ডার লোড হয়নি। Refresh চাপুন।</div>
+  <div id="ordersList"></div>
+</div>
+
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const URL = "https://fspljgsrhhaaaqcohbis.supabase.co";
+const KEY = "sb_publishable_-KI9lKwsCmFteePrRldvNQ_a5wJcS6W";
+
+function status(id, message) {
+  $(id).textContent = message || "";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]
+  );
+}
+
+if (!window.supabase) {
+  status("loginStatus", "Supabase library লোড হয়নি। Internet connection পরীক্ষা করুন।");
+  return;
+}
+
+const db = window.supabase.createClient(URL, KEY);
+let busy = false;
+
+function showLogin() {
+  $("loginCard").classList.remove("hidden");
+  $("app").classList.add("hidden");
+}
+
+function showDashboard() {
+  $("loginCard").classList.add("hidden");
+  $("app").classList.remove("hidden");
+}
+
+async function checkSession() {
+  try {
+    status("loginStatus", "Session যাচাই হচ্ছে...");
+    const {data, error} = await db.auth.getSession();
+    if (error) throw error;
+
+    if (data.session) {
+      showDashboard();
+      await Promise.all([loadProducts(), loadOrders()]);
+    } else {
+      showLogin();
+      status("loginStatus", "");
+    }
+  } catch (error) {
+    showLogin();
+    status("loginStatus", "সমস্যা: " + error.message);
+  }
+}
+
+$("loginBtn").onclick = async () => {
+  if (busy) return;
+  busy = true;
+  $("loginBtn").disabled = true;
+  status("loginStatus", "লগইন হচ্ছে...");
+
+  try {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (!email || !password) throw new Error("ইমেইল ও পাসওয়ার্ড দিন।");
+
+    const {data, error} = await db.auth.signInWithPassword({email, password});
+    if (error) throw error;
+    if (!data.session) throw new Error("Login session পাওয়া যায়নি।");
+
+    showDashboard();
+    status("loginStatus", "");
+    await Promise.all([loadProducts(), loadOrders()]);
+  } catch (error) {
+    showLogin();
+    status("loginStatus", "Login failed: " + error.message);
+  } finally {
+    busy = false;
+    $("loginBtn").disabled = false;
+  }
+};
+
+$("forgotBtn").onclick = async () => {
+  const email = $("email").value.trim();
+
+  if (!email) {
+    status("loginStatus", "আগে ইমেইল লিখুন।");
+    return;
+  }
+
+  status("loginStatus", "Reset Email পাঠানো হচ্ছে...");
+  $("forgotBtn").disabled = true;
+
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/reset-password.html"
+    });
+    if (error) throw error;
+    status("loginStatus", "Reset Email পাঠানো হয়েছে। Gmail চেক করুন।");
+  } catch (error) {
+    status("loginStatus", "সমস্যা: " + error.message);
+  } finally {
+    $("forgotBtn").disabled = false;
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  const {error} = await db.auth.signOut();
+  if (error) {
+    status("formStatus", "Logout সমস্যা: " + error.message);
+    return;
+  }
+  showLogin();
+  status("loginStatus", "আপনি Logout করেছেন।");
+};
+
+function resetForm() {
+  $("productForm").reset();
+  $("productId").value = "";
+  $("price").value = "0";
+  $("stock").value = "0";
+  $("is_available").checked = true;
+  $("formTitle").textContent = "নতুন পণ্য যোগ করুন";
+  $("saveBtn").textContent = "Save Product";
+  status("formStatus", "");
+}
+
+$("resetBtn").onclick = resetForm;
+
+$("productForm").onsubmit = async event => {
+  event.preventDefault();
+  status("formStatus", "সংরক্ষণ হচ্ছে...");
+
+  try {
+    const id = $("productId").value;
+    const row = {
+      name: $("name").value.trim(),
+      category: $("category").value.trim() || null,
+      price: Number($("price").value || 0),
+      stock: Math.max(0, parseInt($("stock").value || "0", 10)),
+      image_url: $("image_url").value.trim() || null,
+      description: $("description").value.trim() || null,
+      is_available: $("is_available").checked
+    };
+
+    if (!row.name) throw new Error("পণ্যের নাম লিখুন।");
+
+    const result = id
+      ? await db.from("products").update(row).eq("id", id)
+      : await db.from("products").insert(row);
+
+    if (result.error) throw result.error;
+
+    status("formStatus", "পণ্য সফলভাবে সংরক্ষণ হয়েছে।");
+    resetForm();
+    await loadProducts();
+  } catch (error) {
+    status("formStatus", "সমস্যা: " + error.message);
+  }
+};
+
+async function loadProducts() {
+  $("productsList").textContent = "পণ্য লোড হচ্ছে...";
+
+  try {
+    const {data, error} = await db.from("products")
+      .select("*").order("created_at", {ascending:false});
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      $("productsList").textContent = "এখনো কোনো পণ্য যোগ করা হয়নি।";
+      return;
+    }
+
+    $("productsList").innerHTML = data.map(p => `
+      <div class="product">
+        <img src="${escapeHtml(p.image_url || "")}" alt=""
+          onerror="this.style.visibility='hidden'">
+        <div>
+          <strong>${escapeHtml(p.name)}</strong>
+          <small>${escapeHtml(p.category || "ক্যাটাগরি নেই")}
+          · ৳${Number(p.price || 0).toFixed(2)}
+          · স্টক ${Number(p.stock || 0)}
+          · ${p.is_available ? "Available" : "Unavailable"}</small>
+        </div>
+        <div class="actions">
+          <button class="secondary" data-edit="${p.id}">Edit</button>
+          <button class="danger" data-delete="${p.id}">Delete</button>
+        </div>
+      </div>
+    `).join("");
+
+    $("productsList").querySelectorAll("[data-edit]").forEach(button => {
+      button.onclick = () => editProduct(data.find(p => String(p.id) === button.dataset.edit));
+    });
+
+    $("productsList").querySelectorAll("[data-delete]").forEach(button => {
+      button.onclick = () => deleteProduct(button.dataset.delete);
+    });
+  } catch (error) {
+    $("productsList").textContent = "পণ্য লোড হয়নি: " + error.message;
+  }
+}
+
+function editProduct(p) {
+  if (!p) return;
+  $("productId").value = p.id;
+  $("name").value = p.name || "";
+  $("category").value = p.category || "";
+  $("price").value = p.price ?? 0;
+  $("stock").value = p.stock ?? 0;
+  $("image_url").value = p.image_url || "";
+  $("description").value = p.description || "";
+  $("is_available").checked = !!p.is_available;
+  $("formTitle").textContent = "পণ্য সম্পাদনা করুন";
+  $("saveBtn").textContent = "Update Product";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function deleteProduct(id) {
+  if (!confirm("এই পণ্যটি মুছে ফেলবেন?")) return;
+
+  const {error} = await db.from("products").delete().eq("id", id);
+  if (error) {
+    alert("মুছতে সমস্যা: " + error.message);
+    return;
+  }
+  await loadProducts();
+}
+
+
+const ORDER_STATUSES = ["Pending", "Confirmed", "Processing", "Delivered", "Cancelled"];
+const PAYMENT_STATUSES = ["Unpaid", "Pending Verification", "Paid", "COD - Collect on Delivery"];
+const DELIVERY_STATUSES = ["Pending", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
+
+function formatDate(value) {
+  if (!value) return "তারিখ নেই";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("bn-BD");
+}
+
+async function loadOrders() {
+  $("ordersStatus").textContent = "অর্ডার লোড হচ্ছে...";
+  $("ordersList").innerHTML = "";
+  try {
+    const {data: orders, error} = await db.from("orders")
+      .select("id,order_code,customer_name,customer_phone,delivery_address,total_amount,status,created_at,payment_method,payment_sender_phone,payment_transaction_id,payment_amount,payment_status,delivery_status")
+      .order("created_at", {ascending:false})
+      .limit(100);
+    if (error) throw error;
+
+    if (!orders || orders.length === 0) {
+      $("ordersStatus").textContent = "এখনো কোনো অর্ডার পাওয়া যায়নি।";
+      return;
+    }
+
+    const ids = orders.map(o => o.id);
+    const {data: items, error: itemError} = await db.from("order_items")
+      .select("id,order_id,product_id,product_name,quantity,unit_price,subtotal")
+      .in("order_id", ids);
+    if (itemError) throw itemError;
+
+    const itemsByOrder = {};
+    (items || []).forEach(item => {
+      (itemsByOrder[item.order_id] ||= []).push(item);
+    });
+
+    $("ordersStatus").textContent = `মোট ${orders.length}টি অর্ডার দেখানো হচ্ছে (সর্বোচ্চ ১০০টি)।`;
+    $("ordersList").innerHTML = orders.map(order => {
+      const currentStatus = String(order.status || "Pending");
+      const options = [...new Set([...ORDER_STATUSES, currentStatus])].map(value =>
+        `<option value="${escapeHtml(value)}" ${value === currentStatus ? "selected" : ""}>${escapeHtml(value)}</option>`
+      ).join("");
+      const paymentStatus = String(order.payment_status || "Unpaid");
+      const deliveryStatus = String(order.delivery_status || "Pending");
+      const paymentOptions = [...new Set([...PAYMENT_STATUSES, paymentStatus])].map(v => `<option value="${escapeHtml(v)}" ${v===paymentStatus?"selected":""}>${escapeHtml(v)}</option>`).join("");
+      const deliveryOptions = [...new Set([...DELIVERY_STATUSES, deliveryStatus])].map(v => `<option value="${escapeHtml(v)}" ${v===deliveryStatus?"selected":""}>${escapeHtml(v)}</option>`).join("");
+      const orderItems = itemsByOrder[order.id] || [];
+      const itemHtml = orderItems.length
+        ? orderItems.map(item => `<div>${escapeHtml(item.product_name || "পণ্য")} — ${Number(item.quantity || 0)} × ৳${Number(item.unit_price || 0).toFixed(2)} = ৳${Number(item.subtotal || 0).toFixed(2)}</div>`).join("")
+        : "<div>এই অর্ডারের পণ্যের বিস্তারিত পাওয়া যায়নি।</div>";
+      return `
+        <article class="order">
+          <div class="orderhead">
+            <div><strong>অর্ডার কোড: ${escapeHtml(order.order_code || "নেই")}</strong><br>
+              <small>Order ID: ${escapeHtml(order.id)}</small></div>
+            <strong>৳${Number(order.total_amount || 0).toFixed(2)}</strong>
+          </div>
+          <p><strong>কাস্টমার:</strong> ${escapeHtml(order.customer_name || "নেই")}<br>
+          <strong>মোবাইল:</strong> ${escapeHtml(order.customer_phone || "নেই")}<br>
+          <strong>ঠিকানা:</strong> ${escapeHtml(order.delivery_address || "নেই")}<br>
+          <strong>তারিখ:</strong> ${escapeHtml(formatDate(order.created_at))}</p>
+          <div class="orderitems"><strong>অর্ডারের পণ্য</strong>${itemHtml}</div>
+          <p><strong>পেমেন্ট:</strong> ${escapeHtml(order.payment_method || "—")} · <strong>প্রেরক:</strong> ${escapeHtml(order.payment_sender_phone || "—")} · <strong>TrxID:</strong> ${escapeHtml(order.payment_transaction_id || "—")} · <strong>পরিমাণ:</strong> ${order.payment_amount == null ? "—" : "৳"+Number(order.payment_amount).toFixed(2)}</p>
+          <div class="ordercontrols">
+            <label>Payment Status</label><select data-payment-status="${escapeHtml(order.id)}">${paymentOptions}</select>
+            <label>Delivery Status</label><select data-delivery-status="${escapeHtml(order.id)}">${deliveryOptions}</select>
+            <button type="button" data-save-extra="${escapeHtml(order.id)}">পেমেন্ট/ডেলিভারি সংরক্ষণ</button>
+          </div>
+          <div class="ordercontrols">
+            <label for="status-${escapeHtml(order.id)}">স্ট্যাটাস</label>
+            <select id="status-${escapeHtml(order.id)}" data-order-status="${escapeHtml(order.id)}">${options}</select>
+            <button type="button" data-save-status="${escapeHtml(order.id)}">স্ট্যাটাস সংরক্ষণ</button>
+          </div>
+        </article>`;
+    }).join("");
+
+    $("ordersList").querySelectorAll("[data-save-status]").forEach(button => {
+      button.onclick = () => updateOrderStatus(button.dataset.saveStatus);
+    });
+    $("ordersList").querySelectorAll("[data-save-extra]").forEach(button => {
+      button.onclick = () => updatePaymentDelivery(button.dataset.saveExtra);
+    });
+  } catch (error) {
+    $("ordersStatus").textContent = "অর্ডার লোড করতে সমস্যা: " + error.message;
+  }
+}
+
+
+async function updatePaymentDelivery(orderId) {
+  const payment = document.querySelector(`[data-payment-status="${CSS.escape(orderId)}"]`);
+  const delivery = document.querySelector(`[data-delivery-status="${CSS.escape(orderId)}"]`);
+  if (!payment || !delivery) return;
+  try {
+    const {error} = await db.from("orders").update({payment_status: payment.value, delivery_status: delivery.value}).eq("id", orderId);
+    if (error) throw error;
+    status("ordersStatus", "Payment ও Delivery Status আপডেট হয়েছে।");
+    await loadOrders();
+  } catch (error) { alert("আপডেট হয়নি: " + error.message); }
+}
+
+async function updateOrderStatus(orderId) {
+  const select = document.querySelector(`[data-order-status="${CSS.escape(orderId)}"]`);
+  if (!select) return;
+  const nextStatus = select.value;
+  if (!confirm(`এই অর্ডারের স্ট্যাটাস "${nextStatus}" করবেন?`)) return;
+
+  try {
+    const {error} = await db.from("orders")
+      .update({status: nextStatus})
+      .eq("id", orderId);
+    if (error) throw error;
+    status("ordersStatus", "অর্ডারের স্ট্যাটাস আপডেট হয়েছে।");
+    await loadOrders();
+  } catch (error) {
+    alert("স্ট্যাটাস আপডেট হয়নি: " + error.message);
+  }
+}
+
+$("ordersRefreshBtn").onclick = loadOrders;
+$("refreshBtn").onclick = loadProducts;
+
+// Auth callback-এর ভেতরে getSession বা অন্য async Auth call করা হচ্ছে না।
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") showLogin();
+});
+
+checkSession();
+
+})();
+</script>
+</body>
+</html>
