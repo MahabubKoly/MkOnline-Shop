@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "MK MART Shopping",
+  "short_name": "MK MART",
+  "description": "MK MART অনলাইন শপিং",
+  "lang": "bn",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7faf6",
+  "theme_color": "#087a35",
+  "icons": [
+    {
+      "src": "/icons/shop-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
